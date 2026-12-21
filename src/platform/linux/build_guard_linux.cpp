@@ -2,6 +2,7 @@
 #include "platform/linux/host_image.hpp"
 #include "platform/linux/sha256.hpp"
 #include <climits>
+#include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <cwchar>
@@ -60,10 +61,18 @@ const char* host_sha256() noexcept {
 }
 
 bool executable_range(const void* address, std::size_t size) noexcept {
-    platform::MappedRegion region;
-    if (!platform::region_containing(address, region) || !region.readable || !region.executable) return false;
     const auto begin = reinterpret_cast<std::uintptr_t>(address);
-    return size <= region.end - begin;
+    if (size > UINTPTR_MAX - begin) return false;
+    const std::uintptr_t end = begin + size;
+    std::uintptr_t checked = begin;
+    do {
+        platform::MappedRegion region;
+        if (!platform::region_containing(reinterpret_cast<const void*>(checked), region) || !region.readable ||
+            !region.executable)
+            return false;
+        checked = region.end;
+    } while (checked < end);
+    return true;
 }
 
 FailureNote failure_note = nullptr;

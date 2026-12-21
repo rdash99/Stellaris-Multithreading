@@ -94,7 +94,7 @@ def check_routine(name, routine):
     if not re.fullmatch(r'[0-9a-f]{64}', routine['sha256']):
         raise SystemExit(f'{name}.sha256 must be 64 lowercase hex characters')
     for external in routine['externals']:
-        if external['kind'] not in ('call', 'jump', 'rip', 'gs'):
+        if external['kind'] not in ('call', 'jump', 'rip', 'gs', 'fs'):
             raise SystemExit(f'{name}: unknown external kind {external["kind"]!r}')
         if hexnum(external['offset'], f'{name} external offset') >= routine['size']:
             raise SystemExit(f'{name}: external offset outside the routine')
