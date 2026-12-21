@@ -52,7 +52,7 @@
   "resource_scale": {
    "bit": 64,
    "state": "disabled",
-   "note": "Linux 4.6.2: not ported yet."
+   "note": "Linux 4.6.2: does not apply. clang inlined the scaler at 133 sites and left no out-of-line copy (tools/resource_scale_elf.py)."
   },
   "define_tuning": {
    "bit": 32768,
@@ -186,8 +186,8 @@
   },
   "flag_simd": {
    "bit": 68719476736,
-   "state": "disabled",
-   "note": "Linux 4.6.2: not ported yet."
+   "state": "standalone passed",
+   "note": "Linux 4.6.2, reviewed: tools/flag_simd_elf.py proves the evaluator, its container and the engine string layout; tests/linux/flag_simd_test.cpp shows the replacement equal to the engine's own code. Faster only above roughly 9 to 16 flags and about 2 ns slower per call below that, so it stays out of the stable set until flag counts are measured in a game. Not yet run in the game."
   },
   "ai_weight_cache": {
    "bit": 274877906944,
@@ -1976,6 +1976,26 @@
   "call_sites": 91,
   "max_fps": 10,
   "running_window_ms": 250
+ },
+ "flag_scan": {
+  "has_flag": {
+   "rva": "0x2d7f290",
+   "size": 131,
+   "sha256": "387d30196c402f59524678124093d7bfa55945c081ec88546b2ad04f1140a5f5",
+   "externals": [
+    {
+     "kind": "call",
+     "offset": "0x30",
+     "target": "0x1250930"
+    }
+   ]
+  },
+  "trigger_dynamic": "0x230",
+  "trigger_flag": "0x210",
+  "trigger_get_flags": "0x100",
+  "flags_ids": "0x10",
+  "flags_count": "0x1c",
+  "evidence": "has_flag: CHasFlagTrigger's override of virtual 4 (0x20), the evaluator every one of its 33 classes shares; the class also holds the routine that reports 'Invalid script flag at %s' (virtual 31). The dynamic name is a string at +0x218, its size at +0x230; the container's id array starts at +0x8."
  },
  "stable": {
   "features": []

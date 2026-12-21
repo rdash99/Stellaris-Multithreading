@@ -6,6 +6,7 @@
 #include "engine_task_threads.hpp"
 #include "render_cap.hpp"
 #include "feature_names.hpp"
+#include "flag_scan.hpp"
 #include "platform/linux/host_image.hpp"
 #include <cstdio>
 #include <cstring>
@@ -100,6 +101,9 @@ LinuxStartResult start_features(unsigned char* base, const BuildAdapter& build, 
     const bool frames = includes(requested, render_cap);
     if (frames && !render_cap_routines_match(base, build))
         return refuse(result, modified_code, "render_cap: RenderFrame or the micro update differs from the reviewed one");
+    const bool flags = includes(requested, flag_simd);
+    if (flags && !flag_simd_routine_matches(base, build))
+        return refuse(result, modified_code, "flag_simd: the flag trigger's evaluator differs from the reviewed one");
     if (MH_Initialize() != MH_OK) return refuse(result, hook_error, "the hook engine did not start");
     bool queued = true;
     if (defines) {
@@ -115,6 +119,11 @@ LinuxStartResult start_features(unsigned char* base, const BuildAdapter& build, 
                             reinterpret_cast<void**>(&original_render_frame)) &&
                  queue_hook(base + build.render_cap.micro_update.rva, reinterpret_cast<void*>(&micro_update_entry),
                             reinterpret_cast<void**>(&original_micro_update));
+    }
+    if (flags && queued) {
+        configure_flag_scan(build.flag_scan);
+        queued = queue_hook(base + build.flag_scan.has_flag.rva, reinterpret_cast<void*>(&has_flag_entry),
+                            reinterpret_cast<void**>(&original_has_flag));
     }
     if (threads && queued) {
         configure_engine_task_threads(base, pool);

@@ -110,7 +110,7 @@ int main(int argument_count, char** arguments) {
     expect(spawn_before == pool.spawn.sha256, "the spawn routine holds its reviewed bytes");
 
     const smt::FeatureSet threads{smt::Feature2::engine_task_threads};
-    const smt::FeatureSet unported{smt::flag_simd};
+    const smt::FeatureSet unported{smt::resource_scale};
     const smt::platform::LinuxStartResult refused = smt::platform::start_features(image.base, *build, threads | unported);
     expect(refused.status == smt::unavailable_feature && !refused.started, "a feature not ported to Linux refuses the start");
     expect(routine_hash(image.base, pool.spawn) == spawn_before, "a refused start leaves the code as it was");
@@ -140,10 +140,12 @@ int main(int argument_count, char** arguments) {
     const smt::RenderCapLayout& frames = build->render_cap;
     const std::string frame_before = routine_hash(image.base, frames.render_frame);
     const std::string micro_before = routine_hash(image.base, frames.micro_update);
-    const smt::FeatureSet both = threads | smt::FeatureSet{smt::define_tuning} | smt::FeatureSet{smt::render_cap};
+    const smt::FeatureSet both = threads | smt::FeatureSet{smt::define_tuning} | smt::FeatureSet{smt::render_cap} |
+                                 smt::FeatureSet{smt::flag_simd};
+    const std::string evaluator_before = routine_hash(image.base, build->flag_scan.has_flag);
     const smt::platform::LinuxStartResult together = smt::platform::start_features(image.base, *build, both);
     if (together.status != smt::ok) std::printf("start: %s\n", together.reason);
-    expect(together.status == smt::ok && together.started == both, "engine_task_threads, define_tuning and render_cap start together");
+    expect(together.status == smt::ok && together.started == both, "every ported feature starts together");
     expect(image.base[readers.int32.rva] == 0xe9 && image.base[readers.fixed64.rva] == 0xe9 &&
                image.base[pool.spawn.rva] == 0xe9,
            "all three routines begin with a jump");
@@ -151,7 +153,10 @@ int main(int argument_count, char** arguments) {
     expect(image.base[frames.render_frame.rva] == 0xe9 && image.base[frames.micro_update.rva] == 0xe9 &&
                smt::original_render_frame && smt::original_micro_update,
            "RenderFrame and the micro update are hooked");
+    expect(image.base[build->flag_scan.has_flag.rva] == 0xe9, "the flag trigger's evaluator is hooked");
     MH_Uninitialize();
+    expect(routine_hash(image.base, build->flag_scan.has_flag) == evaluator_before,
+           "stopping restores the flag trigger's evaluator");
     expect(routine_hash(image.base, frames.render_frame) == frame_before &&
                routine_hash(image.base, frames.micro_update) == micro_before,
            "stopping restores RenderFrame and the micro update");

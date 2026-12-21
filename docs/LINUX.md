@@ -15,6 +15,10 @@ SHA-256 `b9ff7e82…688efb1`, build id `4_6_2_b9ff7e82`.
 | `engine_task_threads` | `tools/engine_task_threads_elf.py` | the engine's own spawn and resize over a model pool | an in-game run |
 | `define_tuning` | `tools/define_tuning_elf.py` | the engine's own registration thunks, readers and converters | an in-game run |
 | `render_cap` | `tools/render_cap_elf.py` | the engine's own RenderFrame behind the detour | an in-game run, and a look at whether a dropped frame also skips the GL present (the swap is reached through virtual calls that static reading can't follow; if it isn't skipped, a dropped frame could show a stale image) |
+| `flag_simd` | `tools/flag_simd_elf.py` | the engine's own evaluator against the replacement, 400,000 random cases | an in-game run, and flag counts from a real game: it is faster only above roughly 9 to 16 flags and about 2 ns slower per call below that |
+
+Looked at and left off: `resource_scale`. clang inlined the scaler at 133 sites and left no routine to replace
+(`tools/resource_scale_elf.py`).
 
 ## How it loads
 

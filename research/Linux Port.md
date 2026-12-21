@@ -150,7 +150,8 @@ anchors, and already have fixture tests that run extracted engine code:
    one on the stack).
 3. `flag_simd` (B/S): `'Invalid script flag at %s'`; a whole-routine replacement with one libstdc++ string offset and one
    Itanium vtable slot.
-4. `resource_scale` (A/S): a self-contained kernel (check first that clang didn't inline it into its callers).
+4. `resource_scale` (A/S): a self-contained kernel (checked since: clang inlined it at 133 sites, so it
+   does not apply on Linux).
 5. `numeric_resource_amount` (B/S): the magic `0x29f16b11c6d1e109`; proves the live code-patch path.
 6. `tick_batch` (A/S): define-keyed, with a pure function.
 7. `render_cap` (B/S): hooks the engine's own `RenderFrame`, not D3D, so it is graphics-API agnostic.

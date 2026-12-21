@@ -15,7 +15,7 @@ cxx="${CXX:-g++}"
 cc="${CC:-gcc}"
 minhook="$root/third_party/minhook-1.3.4"
 reproducible=(-ffile-prefix-map="$root"=. -fdebug-prefix-map="$root"=.)
-cxxflags=(-std=c++20 -O2 -g -Wall -Wextra -fPIC -fvisibility=hidden "${reproducible[@]}"
+cxxflags=(-std=c++20 -O2 -g -Wall -Wextra -fPIC -fvisibility=hidden -ftls-model=initial-exec "${reproducible[@]}"
           -I"$root/src" -I"$root/src/platform/linux/minhook_compat" -I"$minhook/include" -I"$minhook/src"
           "-DSMT_VERSION=$version")
 cflags=(-std=gnu17 -O2 -g -Wall -Wextra -fPIC -fvisibility=hidden "${reproducible[@]}"
@@ -27,6 +27,7 @@ feature_sources=(
   src/engine_task_threads.cpp
   src/define_tuning.cpp
   src/render_cap.cpp
+  src/flag_scan.cpp
 )
 
 mkdir -p "$out/obj"
@@ -46,6 +47,12 @@ while IFS= read -r source; do
   object="$(compile "$source")"
   if [[ "$source" == src/platform/linux/preload.cpp ]]; then preload_object="$object"; else library_objects+=("$object"); fi
 done < <(cd "$root" && { ls src/platform/linux/*.cpp src/platform/linux/*.c 2>/dev/null; printf '%s\n' "${feature_sources[@]}"; } | sort -u)
+
+test_only_sources=(
+  src/resource_scale.cpp
+)
+test_only_objects=()
+for source in "${test_only_sources[@]}"; do test_only_objects+=("$(compile "$source")"); done
 
 library="$out/libstellaris_mt.so"
 "$cxx" -shared -o "$library" "$preload_object" "${library_objects[@]}" \
@@ -68,6 +75,8 @@ echo "built $library (glibc $newest_needed at most, nothing exported)"
 declare -A test_arguments=(
   [start_image_test]="$game $build_id"
   [define_tuning_test]="$build_id $fixtures/define_tuning_linux.fixture"
+  [flag_simd_test]="$build_id $fixtures/flag_scan_linux.bin"
+  [resource_scale_test]="$build_id $fixtures/resource_scale_linux.bin"
   [render_cap_test]="$build_id $fixtures/render_cap_linux.bin"
   [engine_task_threads_test]="$root/research/builds/$build_id/manifest.json $fixtures/engine_task_threads.bin"
 )
@@ -75,7 +84,7 @@ declare -A test_arguments=(
 [[ $run_tests == 1 ]] || exit 0
 archive="$out/libsmt_linux.a"
 rm -f "$archive"
-ar rcs "$archive" "${library_objects[@]}"
+ar rcs "$archive" "${library_objects[@]}" "${test_only_objects[@]}"
 status=0
 for test_source in "$root"/tests/linux/*_test.cpp; do
   name="$(basename "$test_source" .cpp)"
@@ -89,14 +98,14 @@ for test_source in "$root"/tests/linux/*_test.cpp; do
   if (cd "$out" && "./$name" $arguments > "$out/$name.out" 2>&1); then
     echo "PASS $name ($(grep -c '^PASS' "$out/$name.out" || true) checks)"
   else
-    echo "FAIL $name"; grep -v '^PASS' "$out/$name.out" | tail -20
+    echo "FAIL $name"; grep -v '^PASS' "$out/$name.out" | tail -20 || true
     status=1
   fi
 done
 if "$root/tests/linux/preload_smoke.sh" "$library" > "$out/preload_smoke.out" 2>&1; then
   echo "PASS preload_smoke ($(grep -c '^PASS' "$out/preload_smoke.out") checks)"
 else
-  echo "FAIL preload_smoke"; grep -v '^PASS' "$out/preload_smoke.out" | tail -20
+  echo "FAIL preload_smoke"; grep -v '^PASS' "$out/preload_smoke.out" | tail -20 || true
   status=1
 fi
 exit $status
