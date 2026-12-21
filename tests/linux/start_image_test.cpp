@@ -184,6 +184,7 @@ int main(int argument_count, char** arguments) {
     const std::string micro_before = routine_hash(image.base, frames.micro_update);
     const smt::FeatureSet both = threads | smt::FeatureSet{smt::define_tuning} | smt::FeatureSet{smt::render_cap} |
                                  smt::FeatureSet{smt::flag_simd} | smt::FeatureSet{smt::fleet_parallel_grain} |
+                                 smt::FeatureSet{smt::mega_afford_cache} | smt::FeatureSet{smt::tick_batch} |
                                  smt::FeatureSet{smt::Feature2::numeric_resource_amount};
     expect(both == smt::platform::linux_ported_features, "the combined start covers every ported feature");
     const std::string code_before = executable_code_hash(file, image.base);
@@ -199,6 +200,10 @@ int main(int argument_count, char** arguments) {
                smt::original_render_frame && smt::original_micro_update,
            "RenderFrame and the micro update are hooked");
     expect(image.base[build->flag_scan.has_flag.rva] == 0xe9, "the flag trigger's evaluator is hooked");
+    expect(image.base[build->mega_afford_cache.can_afford.rva] == 0xe9 &&
+               image.base[build->mega_afford_cache.find_best.rva] == 0xe9,
+           "the megastructure search and its affordability check are hooked");
+    expect(image.base[build->tick_batch.check_tick.rva] == 0xe9, "the tick check is hooked");
     const smt::NumericFixesLayout& numeric = build->numeric_fixes;
     const auto grain = std::find_if(build->code_patches, build->code_patches + build->code_patch_count,
                                     [](const smt::CodePatch& patch) { return patch.feature == smt::fleet_parallel_grain; });

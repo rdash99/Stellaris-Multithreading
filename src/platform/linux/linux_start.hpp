@@ -4,7 +4,8 @@
 #include <cstdint>
 
 namespace smt::platform {
-inline constexpr FeatureSet linux_ported_features{define_tuning | render_cap | flag_simd | fleet_parallel_grain,
+inline constexpr FeatureSet linux_ported_features{define_tuning | render_cap | flag_simd | fleet_parallel_grain |
+                                                       mega_afford_cache | tick_batch,
                                                    bit(Feature2::engine_task_threads) |
                                                        bit(Feature2::numeric_resource_amount)};
 

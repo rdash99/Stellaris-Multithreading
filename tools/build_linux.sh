@@ -28,9 +28,11 @@ feature_sources=(
   src/define_tuning.cpp
   src/render_cap.cpp
   src/flag_scan.cpp
+  src/mega_afford_cache.cpp
   src/multiplayer_latch.cpp
   src/numeric_fixes.cpp
   src/parallel_guard.cpp
+  src/tick_batch.cpp
 )
 
 mkdir -p "$out/obj"
@@ -82,6 +84,8 @@ declare -A test_arguments=(
   [resource_scale_test]="$build_id $fixtures/resource_scale_linux.bin"
   [numeric_resource_amount_test]="$build_id $fixtures/numeric_resource_amount_linux.bin"
   [fleet_parallel_grain_test]="$build_id $fixtures/fleet_parallel_grain_linux.bin"
+  [mega_afford_cache_test]="$build_id $fixtures/mega_afford_cache_linux.bin"
+  [tick_batch_test]="$build_id $fixtures/tick_batch_linux.bin"
   [render_cap_test]="$build_id $fixtures/render_cap_linux.bin"
   [engine_task_threads_test]="$root/research/builds/$build_id/manifest.json $fixtures/engine_task_threads.bin"
 )

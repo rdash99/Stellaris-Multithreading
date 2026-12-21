@@ -18,6 +18,8 @@ SHA-256 `b9ff7e82…688efb1`, build id `4_6_2_b9ff7e82`.
 | `flag_simd` | `tools/flag_simd_elf.py` | the engine's own evaluator against the replacement, 400,000 random cases | an in-game run, and flag counts from a real game: it is faster only above roughly 9 to 16 flags and about 2 ns slower per call below that |
 | `numeric_resource_amount` | `tools/numeric_resource_amount_elf.py` | the engine's own AddResource, before and after the patch, 20,082 amounts | an in-game run |
 | `fleet_parallel_grain` | `tools/fleet_parallel_grain_elf.py` | the engine's own range constructor and task body, before and after the patch | an in-game run, and a timing: the gain on Linux is assumed from Windows, not measured |
+| `mega_afford_cache` | `tools/mega_afford_cache_elf.py` | the engine's own megastructure search and affordability check, 608 searches | an in-game run |
+| `tick_batch` | `tools/tick_batch_elf.py` | the engine's own tick check, 30 days at every speed | an in-game run |
 
 Looked at and left off: `resource_scale`. clang inlined the scaler at 133 sites and left no routine to replace
 (`tools/resource_scale_elf.py`).

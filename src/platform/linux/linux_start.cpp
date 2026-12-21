@@ -8,9 +8,11 @@
 #include "render_cap.hpp"
 #include "feature_names.hpp"
 #include "flag_scan.hpp"
+#include "mega_afford_cache.hpp"
 #include "multiplayer_latch.hpp"
 #include "numeric_fixes.hpp"
 #include "parallel_guard.hpp"
+#include "tick_batch.hpp"
 #include "platform/linux/host_image.hpp"
 #include <cstdio>
 #include <cstring>
@@ -161,6 +163,12 @@ LinuxStartResult start_features(unsigned char* base, const BuildAdapter& build, 
     const bool flags = includes(requested, flag_simd);
     if (flags && !flag_simd_routine_matches(base, build))
         return refuse(result, modified_code, "flag_simd: the flag trigger's evaluator differs from the reviewed one");
+    const bool afford = includes(requested, mega_afford_cache);
+    if (afford && !mega_afford_routines_match(base, build))
+        return refuse(result, modified_code, "mega_afford_cache: the megastructure search differs from the reviewed one");
+    const bool ticks = includes(requested, tick_batch);
+    if (ticks && !tick_batch_routines_match(base, build))
+        return refuse(result, modified_code, "tick_batch: the tick check differs from the reviewed one");
     if (MH_Initialize() != MH_OK) return refuse(result, hook_error, "the hook engine did not start");
     bool queued = true;
     if (defines) {
@@ -181,6 +189,18 @@ LinuxStartResult start_features(unsigned char* base, const BuildAdapter& build, 
         configure_flag_scan(build.flag_scan);
         queued = queue_hook(base + build.flag_scan.has_flag.rva, reinterpret_cast<void*>(&has_flag_entry),
                             reinterpret_cast<void**>(&original_has_flag));
+    }
+    if (afford && queued) {
+        configure_mega_afford_cache();
+        queued = queue_hook(base + build.mega_afford_cache.can_afford.rva, reinterpret_cast<void*>(&mega_can_afford_entry),
+                            reinterpret_cast<void**>(&original_mega_can_afford)) &&
+                 queue_hook(base + build.mega_afford_cache.find_best.rva, reinterpret_cast<void*>(&mega_find_best_entry),
+                            reinterpret_cast<void**>(&original_mega_find_best));
+    }
+    if (ticks && queued) {
+        configure_tick_batch(build.tick_batch, tick_batch_globals(base, build.tick_batch));
+        queued = queue_hook(base + build.tick_batch.check_tick.rva, reinterpret_cast<void*>(&check_tick_entry),
+                            reinterpret_cast<void**>(&original_check_tick));
     }
     if (threads && queued) {
         configure_engine_task_threads(base, pool);

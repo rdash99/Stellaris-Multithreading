@@ -13,7 +13,7 @@ inline constexpr CodePatch build_4_6_2_b9ff7e82_code_patches[]={
 };
 inline constexpr BuildAdapter build_4_6_2_b9ff7e82{
     "4_6_2_b9ff7e82","Corona Borealis v4.6.2 (9281), native Linux","b9ff7e827915ac048ed02a2837980c1b04df959a773563e71fbf9c564688efb1",90238648,0,
-    68719529984ull,18018796555993088ull,
+    69122183168ull,18018796555993088ull,
     {},
     {},
     {},
@@ -32,9 +32,9 @@ inline constexpr BuildAdapter build_4_6_2_b9ff7e82{
     {},
     {},
     {},
+    {{0x1bc6830,238,"864e2ba66f07bf79a5143ad38fbabf85e9a9411047f11bf047024e276ebe14fa"},{0x18d80a0,559,"91ce30229417dca87b1f4d7145c9a6fff3e410e807716f4c30483323fdb59e9a"}},
     {},
-    {},
-    {},
+    {{0xd7ec00,1160,"009bf8c19c8e9255488e4274e97c2a09e83ecc7a6386ae6358059621f10f1d69"},{0xb99610,5617,"f090874e3fb7644feb7f18b2b42a1a6fca5755e5d337594d546b87b265b0de23"},0x4acf698,0x8,0x590,0x180,0x3879000,5,0x4b0f750,0x47c760c,4,10},
     {},
     {},
     {},
