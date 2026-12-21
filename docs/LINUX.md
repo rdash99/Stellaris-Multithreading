@@ -16,9 +16,19 @@ SHA-256 `b9ff7e82…688efb1`, build id `4_6_2_b9ff7e82`.
 | `define_tuning` | `tools/define_tuning_elf.py` | the engine's own registration thunks, readers and converters | an in-game run |
 | `render_cap` | `tools/render_cap_elf.py` | the engine's own RenderFrame behind the detour | an in-game run, and a look at whether a dropped frame also skips the GL present (the swap is reached through virtual calls that static reading can't follow; if it isn't skipped, a dropped frame could show a stale image) |
 | `flag_simd` | `tools/flag_simd_elf.py` | the engine's own evaluator against the replacement, 400,000 random cases | an in-game run, and flag counts from a real game: it is faster only above roughly 9 to 16 flags and about 2 ns slower per call below that |
+| `numeric_resource_amount` | `tools/numeric_resource_amount_elf.py` | the engine's own AddResource, before and after the patch, 20,082 amounts | an in-game run |
+| `fleet_parallel_grain` | `tools/fleet_parallel_grain_elf.py` | the engine's own range constructor and task body, before and after the patch | an in-game run, and a timing: the gain on Linux is assumed from Windows, not measured |
 
 Looked at and left off: `resource_scale`. clang inlined the scaler at 133 sites and left no routine to replace
 (`tools/resource_scale_elf.py`).
+
+## Single-player only
+
+The start checks the engine's own multiplayer test before it changes anything, and refuses a build without one. The
+library loads at the main menu, where every game reads single-player, so a watcher then reads the same flag ten times
+a second. When a multiplayer session opens it removes every hook, restores the defines and puts every patched byte
+back, and the features stay off until the game is restarted. `start_image_test` does this on the real executable's
+image and compares all of its code with what was there before.
 
 ## How it loads
 

@@ -1,18 +1,36 @@
 #include "platform/linux/linux_start.hpp"
 #include "MinHook.h"
 #include "build_guard.hpp"
+#include "code_patch.hpp"
 #include "define_tuning.hpp"
 #include "dll_files.hpp"
 #include "engine_task_threads.hpp"
 #include "render_cap.hpp"
 #include "feature_names.hpp"
 #include "flag_scan.hpp"
+#include "multiplayer_latch.hpp"
+#include "numeric_fixes.hpp"
+#include "parallel_guard.hpp"
 #include "platform/linux/host_image.hpp"
 #include <cstdio>
 #include <cstring>
 
 namespace smt::platform {
 namespace {
+constexpr std::uint64_t in_place_features = fleet_parallel_grain;
+
+struct RunningFeatures {
+    unsigned char* base = nullptr;
+    const BuildAdapter* build = nullptr;
+    LivePatch numeric[2]{};
+    std::size_t numeric_count = 0;
+    std::uint64_t code_patched = 0;
+    bool hooks_on = false;
+    bool defines_tuned = false;
+    bool numeric_patched = false;
+};
+RunningFeatures running;
+
 bool includes(FeatureSet set, FeatureSet feature) noexcept { return static_cast<bool>(set & feature); }
 
 bool expected_routine(unsigned char* base, const Routine& routine) noexcept {
@@ -34,6 +52,36 @@ void record_failure(const char* what, const void* address, const char* reason) n
 
 bool queue_hook(void* target, void* detour, void** original) noexcept {
     return MH_CreateHook(target, detour, original) == MH_OK && MH_QueueEnableHook(target) == MH_OK;
+}
+
+bool apply_in_place_patches(FeatureSet requested) noexcept {
+    const std::uint64_t patched = requested.first & in_place_features;
+    if (patched) {
+        if (!apply_code_patches(running.base, *running.build, patched)) return false;
+        running.code_patched = patched;
+    }
+    running.numeric_count = numeric_fix_patches(running.base, running.build->numeric_fixes, requested.second, running.numeric);
+    if (running.numeric_count) {
+        if (!apply_live_patches(running.numeric, running.numeric_count)) return false;
+        running.numeric_patched = true;
+    }
+    return true;
+}
+
+bool restore_in_place_patches() noexcept {
+    if (running.numeric_patched && apply_live_patches(running.numeric, running.numeric_count, true))
+        running.numeric_patched = false;
+    if (running.code_patched && apply_code_patches(running.base, *running.build, running.code_patched, true))
+        running.code_patched = 0;
+    return !running.numeric_patched && !running.code_patched;
+}
+
+MultiplayerState read_session(void*) noexcept { return armed_multiplayer_state(); }
+
+bool leave_session_to_the_engine(void*) noexcept {
+    if (!shut_down_features()) return false;
+    append_dll_log("multiplayer: a session was opened, so every feature is off until the game is restarted");
+    return true;
 }
 
 void name_features(FeatureSet set, char* out, std::size_t size) noexcept {
@@ -90,6 +138,15 @@ LinuxStartResult start_features(unsigned char* base, const BuildAdapter& build, 
         std::snprintf(reason, sizeof reason, "not qualified for build %s: %s", build.id, names);
         return refuse(result, unavailable_feature, reason);
     }
+    if (!expected_routine(base, build.multiplayer.routine))
+        return refuse(result, modified_code, "the engine's multiplayer test is missing or differs from the reviewed one");
+    if (read_multiplayer(base, build.multiplayer) != MultiplayerState::single_player)
+        return refuse(result, multiplayer_session, "the mod is for single-player games only");
+    const std::uint64_t in_place = requested.first & in_place_features;
+    if (in_place && !code_patches_match(base, build, in_place))
+        return refuse(result, modified_code, "fleet_parallel_grain: the parallel ship update differs from the reviewed one");
+    if (!numeric_fixes_match(base, build.numeric_fixes, requested.second))
+        return refuse(result, modified_code, "numeric_resource_amount: AddResource differs from the reviewed one");
     const bool threads = includes(requested, Feature2::engine_task_threads);
     const EngineTaskThreadsLayout& pool = build.engine_task_threads;
     if (threads && (!expected_routine(base, pool.spawn) || !expected_routine(base, pool.publish) ||
@@ -135,9 +192,39 @@ LinuxStartResult start_features(unsigned char* base, const BuildAdapter& build, 
         MH_Uninitialize();
         return refuse(result, hook_error, "a hook could not be enabled; every hook was removed");
     }
-    if (defines) tune_loaded_defines();
+    running = {};
+    running.base = base;
+    running.build = &build;
+    running.hooks_on = true;
+    if (!apply_in_place_patches(requested)) {
+        const bool restored = restore_in_place_patches();
+        MH_Uninitialize();
+        return refuse(result, hook_error, restored ? "engine code could not be patched; every change was put back"
+                                                   : "engine code could not be patched, and a patch could not be put back");
+    }
+    arm_multiplayer_guard(base, build.multiplayer);
+    if (defines) {
+        tune_loaded_defines();
+        running.defines_tuned = true;
+    }
     result.started = requested;
     return result;
+}
+
+bool shut_down_features() noexcept {
+    if (running.hooks_on) {
+        if (MH_DisableHook(MH_ALL_HOOKS) != MH_OK) return false;
+        running.hooks_on = false;
+    }
+    if (running.defines_tuned) {
+        restore_tuned_defines();
+        running.defines_tuned = false;
+    }
+    return restore_in_place_patches();
+}
+
+bool watch_for_multiplayer() noexcept {
+    return start_multiplayer_latch({&read_session, &leave_session_to_the_engine, nullptr});
 }
 
 LinuxStartResult start_in_game(StartChoice choice, const char* named_features) noexcept {
@@ -160,7 +247,13 @@ LinuxStartResult start_in_game(StartChoice choice, const char* named_features) n
     const HostImage& image = host_image();
     if (!image.base) return refuse(result, system_error, "the game's image was not found");
     ignore_dll_settings();
-    return start_features(image.base, *build, requested);
+    result = start_features(image.base, *build, requested);
+    if (result.status == ok && !watch_for_multiplayer()) {
+        const bool restored = shut_down_features();
+        return refuse(result, system_error, restored ? "the multiplayer watcher did not start; every change was put back"
+                                                     : "the multiplayer watcher did not start, and a change could not be put back");
+    }
+    return result;
 }
 
 const char* status_text(std::uint32_t status) noexcept {
@@ -172,6 +265,7 @@ const char* status_text(std::uint32_t status) noexcept {
     case hook_error: return "hook error";
     case already_initialized: return "already initialized";
     case system_error: return "system error";
+    case multiplayer_session: return "multiplayer session";
     case unavailable_feature: return "unavailable feature";
     default: return "failed";
     }

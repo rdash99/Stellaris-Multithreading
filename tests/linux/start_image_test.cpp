@@ -3,9 +3,11 @@
 #include "build_guard.hpp"
 #include "define_tuning.hpp"
 #include "engine_task_threads.hpp"
+#include "multiplayer_latch.hpp"
 #include "render_cap.hpp"
 #include "platform/linux/linux_start.hpp"
 #include "platform/linux/sha256.hpp"
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <elf.h>
@@ -14,6 +16,7 @@
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <time.h>
 #include <vector>
 
 namespace {
@@ -83,6 +86,45 @@ std::string routine_hash(const unsigned char* base, const smt::Routine& routine)
     smt::platform::sha256_hex(base + routine.rva, routine.size, hex);
     return hex;
 }
+
+std::string executable_code_hash(const std::vector<unsigned char>& file, const unsigned char* base) {
+    Elf64_Ehdr header;
+    std::memcpy(&header, file.data(), sizeof header);
+    std::string hashes;
+    for (unsigned i = 0; i < header.e_phnum; ++i) {
+        Elf64_Phdr segment;
+        std::memcpy(&segment, file.data() + header.e_phoff + i * header.e_phentsize, sizeof segment);
+        if (segment.p_type != PT_LOAD || !(segment.p_flags & PF_X)) continue;
+        char hex[65];
+        smt::platform::sha256_hex(base + segment.p_vaddr, segment.p_memsz, hex);
+        hashes += hex;
+    }
+    return hashes;
+}
+
+bool holds(const unsigned char* at, const std::uint8_t* bytes, std::size_t length) {
+    return std::memcmp(at, bytes, length) == 0;
+}
+
+void sleep_milliseconds(long milliseconds) {
+    timespec remaining{milliseconds / 1000, milliseconds % 1000 * 1000000L};
+    while (::nanosleep(&remaining, &remaining) != 0) {}
+}
+
+struct SessionStub {
+    std::vector<unsigned char> object;
+    unsigned char** global;
+    std::size_t flag_offset;
+
+    SessionStub(unsigned char* base, const smt::MultiplayerGuard& guard)
+        : object(guard.flag_offset + 1), global(reinterpret_cast<unsigned char**>(base + guard.global_rva)),
+          flag_offset(guard.flag_offset) {}
+    void open(bool multiplayer) {
+        object[flag_offset] = multiplayer;
+        __atomic_store_n(global, object.data(), __ATOMIC_SEQ_CST);
+    }
+    void close() { __atomic_store_n(global, nullptr, __ATOMIC_SEQ_CST); }
+};
 }
 
 int main(int argument_count, char** arguments) {
@@ -141,7 +183,10 @@ int main(int argument_count, char** arguments) {
     const std::string frame_before = routine_hash(image.base, frames.render_frame);
     const std::string micro_before = routine_hash(image.base, frames.micro_update);
     const smt::FeatureSet both = threads | smt::FeatureSet{smt::define_tuning} | smt::FeatureSet{smt::render_cap} |
-                                 smt::FeatureSet{smt::flag_simd};
+                                 smt::FeatureSet{smt::flag_simd} | smt::FeatureSet{smt::fleet_parallel_grain} |
+                                 smt::FeatureSet{smt::Feature2::numeric_resource_amount};
+    expect(both == smt::platform::linux_ported_features, "the combined start covers every ported feature");
+    const std::string code_before = executable_code_hash(file, image.base);
     const std::string evaluator_before = routine_hash(image.base, build->flag_scan.has_flag);
     const smt::platform::LinuxStartResult together = smt::platform::start_features(image.base, *build, both);
     if (together.status != smt::ok) std::printf("start: %s\n", together.reason);
@@ -154,6 +199,18 @@ int main(int argument_count, char** arguments) {
                smt::original_render_frame && smt::original_micro_update,
            "RenderFrame and the micro update are hooked");
     expect(image.base[build->flag_scan.has_flag.rva] == 0xe9, "the flag trigger's evaluator is hooked");
+    const smt::NumericFixesLayout& numeric = build->numeric_fixes;
+    const auto grain = std::find_if(build->code_patches, build->code_patches + build->code_patch_count,
+                                    [](const smt::CodePatch& patch) { return patch.feature == smt::fleet_parallel_grain; });
+    expect(grain != build->code_patches + build->code_patch_count &&
+               holds(image.base + grain->site, grain->patched, grain->length),
+           "the parallel ship update holds its patch");
+    expect(holds(image.base + numeric.sites[0], numeric.patched[0], numeric.lengths[0]) &&
+               holds(image.base + numeric.sites[1], numeric.patched[1], numeric.lengths[1]),
+           "AddResource holds both patches");
+    expect(smt::platform::shut_down_features(), "every feature shuts down");
+    expect(executable_code_hash(file, image.base) == code_before, "the shutdown puts back every byte of the engine's code");
+    expect(smt::platform::shut_down_features(), "a second shutdown has nothing to do and succeeds");
     MH_Uninitialize();
     expect(routine_hash(image.base, build->flag_scan.has_flag) == evaluator_before,
            "stopping restores the flag trigger's evaluator");
@@ -164,6 +221,31 @@ int main(int argument_count, char** arguments) {
                routine_hash(image.base, readers.fixed64) == fixed64_before &&
                routine_hash(image.base, pool.spawn) == spawn_before,
            "stopping restores all three routines");
+
+    SessionStub session(image.base, build->multiplayer);
+    session.open(true);
+    const smt::platform::LinuxStartResult in_multiplayer = smt::platform::start_features(image.base, *build, both);
+    expect(in_multiplayer.status == smt::multiplayer_session && !in_multiplayer.started,
+           "a multiplayer session refuses the start");
+    expect(executable_code_hash(file, image.base) == code_before, "the refused start leaves the engine's code as it was");
+    session.close();
+
+    smt::BuildAdapter unguarded = *build;
+    unguarded.multiplayer = {};
+    expect(smt::platform::start_features(image.base, unguarded, threads).status == smt::modified_code,
+           "a build without the multiplayer test refuses every feature");
+
+    const smt::platform::LinuxStartResult watched = smt::platform::start_features(image.base, *build, both);
+    expect(watched.status == smt::ok && smt::platform::watch_for_multiplayer(), "every feature starts under the watcher");
+    session.open(false);
+    sleep_milliseconds(5 * smt::latch_poll_milliseconds);
+    expect(smt::multiplayer_latch_shutdowns() == 0 && executable_code_hash(file, image.base) != code_before,
+           "a single-player session keeps the features on");
+    session.open(true);
+    for (int waited = 0; waited < 5000 && smt::multiplayer_latch_shutdowns() == 0; waited += 10) sleep_milliseconds(10);
+    expect(smt::multiplayer_latch_shutdowns() == 1, "opening a multiplayer session shuts the features down");
+    expect(executable_code_hash(file, image.base) == code_before,
+           "the multiplayer session runs the engine's own code, byte for byte");
 
     std::printf("%s\n", failures ? "start_image_test: FAILED" : "start_image_test: all passed");
     return failures ? 1 : 0;

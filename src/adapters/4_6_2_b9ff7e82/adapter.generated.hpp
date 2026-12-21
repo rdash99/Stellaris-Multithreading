@@ -8,9 +8,12 @@ inline constexpr DefineTuning build_4_6_2_b9ff7e82_defines[]={
     {"AUTOMATE_FLEET_SEARCH_COOLDOWN_DAYS",{0x15c08e0,29,"30d6efb30b680f5dcb180c2244ec5920c638863cc6fe8b3d57675c8c1684cdb9"},0x4b14258,DefineKind::int32,30,60},
     {"DEFAULT_CHANGE_JOB_THRESHOLD",{0x15c7e20,29,"b02510901b6a8a0815de0f70edfd52292fd25609a5dc9ab8b80ae4553c0543f9"},0x4b18470,DefineKind::fixed64,105000,110000},
 };
+inline constexpr CodePatch build_4_6_2_b9ff7e82_code_patches[]={
+    {4096ull,"fleet_parallel_grain1",{0xbb6840,4083,"21299e400fb192c52f3aa318ca010dee123a975a2c2bcfb053ce9fbdf07b7cfa"},0xbb6ac7,5,{0xb9,0x01,0x00,0x00,0x00},{0xb9,0x03,0x00,0x00,0x00}},
+};
 inline constexpr BuildAdapter build_4_6_2_b9ff7e82{
     "4_6_2_b9ff7e82","Corona Borealis v4.6.2 (9281), native Linux","b9ff7e827915ac048ed02a2837980c1b04df959a773563e71fbf9c564688efb1",90238648,0,
-    68719525888ull,18014398509481984ull,
+    68719529984ull,18018796555993088ull,
     {},
     {},
     {},
@@ -19,11 +22,11 @@ inline constexpr BuildAdapter build_4_6_2_b9ff7e82{
     {},{},
     {},
     nullptr,nullptr,0,0,{},
-    {},
+    {{0x2dd0820,45,"17212f1dcb9151e895e66bf2cf7bd25c64fde218d9b057457fdce298238b279b"},0x4acef10,0x180},
     build_4_6_2_b9ff7e82_defines,3,{{0x15b04e0,195,"f6aee32e18e7dbe94915ec69ba478d31788af6132e57fb096134d98fff35a273"},{0x15b0630,195,"d380f5c874aba10d1d29199848a46570007184a2331799ae367232077b01e00b"}},
     nullptr,0,
     {},
-    nullptr,0,
+    build_4_6_2_b9ff7e82_code_patches,1,
     {{0xb86b70,222,"55a34a37cf005241a49ecd9a60c6872ff96e9a7c84bf126e56cf18388f91fac6"},{0xb9ac10,5454,"8bb874871994e5b0df16d7e32aaff23b7af1536f0317c46a7b641ecde2fe48e9"},91,10,250},
     {},
     {},
@@ -48,7 +51,7 @@ inline constexpr BuildAdapter build_4_6_2_b9ff7e82{
     {},
     {},
     {},
-    {},
+    {{0x1637ef0,525,"08fba19770d52bfa3d5c426790a995146d7cbee752ccbd175700d66404497bff"},{0x1637fcb,0x1638012},{9,9},{{0x48,0xc1,0xea,0x0e,0x01,0xc2,0x48,0x63,0xc2},{0x48,0xc1,0xea,0x0e,0x01,0xc2,0x48,0x63,0xc2}},{{0x48,0xc1,0xfa,0x0e,0x48,0x01,0xd0,0x66,0x90},{0x48,0xc1,0xfa,0x0e,0x48,0x01,0xd0,0x66,0x90}}},
     {},
     {},
     {},

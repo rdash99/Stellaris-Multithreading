@@ -20,7 +20,7 @@ expect "an unknown build writes a start report" '[[ -s "$report" ]]'
 expect "the report names the unsupported build" 'grep -q "^Start:    unsupported build: no Linux release covers this game build" "$report"'
 expect "the report reads the game version" 'grep -q "Stellaris Stand-in v0.0.0 (0000)" "$report"'
 expect "the report gives the executable hash" "grep -q \"SHA-256 $(sha256sum "$work/stellaris" | cut -c1-64)\" \"$report\""
-expect "the log says nothing was changed" 'grep -q "nothing was changed" "$work/stellaris_mt.log"'
+expect "the log says no feature was started" 'grep -q "no feature was started" "$work/stellaris_mt.log"'
 
 rm -f "$report"
 (cd "$work" && LD_PRELOAD="$work/libstellaris_mt.so" STELLARIS_MT_FEATURES=engine_task_threads,not_a_feature ./stellaris)

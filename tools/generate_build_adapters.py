@@ -1438,7 +1438,7 @@ def ai_build_plan_literal(manifest, mask):
 
 
 # Numeric fixes: AddResource and its two in-place patches; tools/numeric_fixes.py proves them.
-def check_numeric_fixes(build, fixes):
+def check_numeric_fixes(build, fixes, longest):
     name = f'{build}.numeric_fixes.resource_amount'
     r = fixes['resource_amount']
     check_routine(name + '.routine', r['routine'])
@@ -1448,8 +1448,8 @@ def check_numeric_fixes(build, fixes):
     for i, p in enumerate(r['patches']):
         site = hexnum(p['site'], f'{name}.patches[{i}].site')
         original, patched = bytes.fromhex(p['original']), bytes.fromhex(p['patched'])
-        if not 0 < len(original) == len(patched) <= 4 or not start <= site <= start + r['routine']['size'] - len(original):
-            raise SystemExit(f'{name}.patches[{i}]: same-length bytes (at most 4) inside the routine')
+        if not 0 < len(original) == len(patched) <= longest or not start <= site <= start + r['routine']['size'] - len(original):
+            raise SystemExit(f'{name}.patches[{i}]: same-length bytes (at most {longest}) inside the routine')
 
 
 def numeric_fixes_literal(manifest, mask):
@@ -2876,7 +2876,7 @@ def load(path):
     elif 'ai_build_plan' in manifest:
         raise SystemExit(f'{build}: build plan data present while neither feature is qualified')
     if mask & FEATURES['numeric_resource_amount']:
-        check_numeric_fixes(build, manifest['numeric_fixes'])
+        check_numeric_fixes(build, manifest['numeric_fixes'], 16 if identity.get('format') == 'elf' else 4)
     elif 'numeric_fixes' in manifest:
         raise SystemExit(f'{build}: numeric fix data present while no numeric fix is qualified')
     if mask & FEATURES['pulse_spread']:
@@ -3057,8 +3057,15 @@ def load(path):
         global_rva = hexnum(guard['global_rva'], f'{build} {GUARD}.global_rva')
         hexnum(guard['flag_offset'], f'{build} {GUARD}.flag_offset')
         rips = [e for e in guard['externals'] if e['kind'] == 'rip']
-        if len(rips) != 1 or guard['externals'] != rips or int(rips[0]['target'], 16) != global_rva:
-            raise SystemExit(f'{build}: {GUARD} must have exactly one external, a RIP load of global_rva')
+        others = [e for e in guard['externals'] if e['kind'] != 'rip']
+        getter = guard.get('flag_getter')
+        if getter:
+            check_routine(f'{build}.{GUARD}.flag_getter', getter)
+        expected = [('call', getter['rva'])] if getter else []
+        if len(rips) != 1 or [(e['kind'], e['target']) for e in others] != expected or \
+                int(rips[0]['target'], 16) != global_rva or (getter and getter['externals']):
+            raise SystemExit(f'{build}: {GUARD} must have exactly one RIP load of global_rva and at most the call of its '
+                             'flag_getter, a leaf')
     elif mask & ~sum(FEATURES[f] for f in SERIAL_FEATURES) >= PARALLEL_FEATURES_FROM:
         raise SystemExit(f'{build}: parallel features need the {GUARD} guard routine')
     return manifest, mask

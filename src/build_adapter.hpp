@@ -385,9 +385,14 @@ struct AiBuildPlanLayout {
 
 // Numeric fixes (numeric_fixes.hpp): AddResource (hash-checked) and its two in-place patches, each a
 // site, its length and its original and patched bytes.
+#if defined(_WIN32)
+inline constexpr std::size_t numeric_fix_max_bytes = 4;
+#else
+inline constexpr std::size_t numeric_fix_max_bytes = 16;
+#endif
 struct NumericFixesLayout {
     Routine add_resource;
-    std::uintptr_t sites[2]{}; std::uint32_t lengths[2]{}; std::uint8_t original[2][4]{}, patched[2][4]{};
+    std::uintptr_t sites[2]{}; std::uint32_t lengths[2]{}; std::uint8_t original[2][numeric_fix_max_bytes]{}, patched[2][numeric_fix_max_bytes]{};
 };
 
 // Pulse spread (pulse_spread.hpp; second mask word): the routines holding the three call sites and the

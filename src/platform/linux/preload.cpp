@@ -116,7 +116,7 @@ void start_stellaris_mt() noexcept {
     if (result.status == ok)
         std::snprintf(line, sizeof line, "start: ok, build %s", result.build->id);
     else
-        std::snprintf(line, sizeof line, "start: %s: %s; nothing was changed", status_text(result.status), result.reason);
+        std::snprintf(line, sizeof line, "start: %s: %s; no feature was started", status_text(result.status), result.reason);
     append_dll_log(line);
     char game_version[96];
     read_game_version(executable, game_version);
