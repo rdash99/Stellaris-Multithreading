@@ -3,6 +3,7 @@
 #include "build_guard.hpp"
 #include "define_tuning.hpp"
 #include "engine_task_threads.hpp"
+#include "render_cap.hpp"
 #include "platform/linux/linux_start.hpp"
 #include "platform/linux/sha256.hpp"
 #include <cstdio>
@@ -136,15 +137,24 @@ int main(int argument_count, char** arguments) {
     const std::string fixed64_before = routine_hash(image.base, readers.fixed64);
     expect(int32_before == readers.int32.sha256 && fixed64_before == readers.fixed64.sha256,
            "both define readers hold their reviewed bytes");
-    const smt::FeatureSet both = threads | smt::FeatureSet{smt::define_tuning};
+    const smt::RenderCapLayout& frames = build->render_cap;
+    const std::string frame_before = routine_hash(image.base, frames.render_frame);
+    const std::string micro_before = routine_hash(image.base, frames.micro_update);
+    const smt::FeatureSet both = threads | smt::FeatureSet{smt::define_tuning} | smt::FeatureSet{smt::render_cap};
     const smt::platform::LinuxStartResult together = smt::platform::start_features(image.base, *build, both);
     if (together.status != smt::ok) std::printf("start: %s\n", together.reason);
-    expect(together.status == smt::ok && together.started == both, "engine_task_threads and define_tuning start together");
+    expect(together.status == smt::ok && together.started == both, "engine_task_threads, define_tuning and render_cap start together");
     expect(image.base[readers.int32.rva] == 0xe9 && image.base[readers.fixed64.rva] == 0xe9 &&
                image.base[pool.spawn.rva] == 0xe9,
            "all three routines begin with a jump");
     expect(smt::original_int32_reader && smt::original_fixed64_reader, "both reader trampolines are set");
+    expect(image.base[frames.render_frame.rva] == 0xe9 && image.base[frames.micro_update.rva] == 0xe9 &&
+               smt::original_render_frame && smt::original_micro_update,
+           "RenderFrame and the micro update are hooked");
     MH_Uninitialize();
+    expect(routine_hash(image.base, frames.render_frame) == frame_before &&
+               routine_hash(image.base, frames.micro_update) == micro_before,
+           "stopping restores RenderFrame and the micro update");
     expect(routine_hash(image.base, readers.int32) == int32_before &&
                routine_hash(image.base, readers.fixed64) == fixed64_before &&
                routine_hash(image.base, pool.spawn) == spawn_before,

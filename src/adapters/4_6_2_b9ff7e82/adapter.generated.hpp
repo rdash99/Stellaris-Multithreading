@@ -10,7 +10,7 @@ inline constexpr DefineTuning build_4_6_2_b9ff7e82_defines[]={
 };
 inline constexpr BuildAdapter build_4_6_2_b9ff7e82{
     "4_6_2_b9ff7e82","Corona Borealis v4.6.2 (9281), native Linux","b9ff7e827915ac048ed02a2837980c1b04df959a773563e71fbf9c564688efb1",90238648,0,
-    32768ull,18014398509481984ull,
+    49152ull,18014398509481984ull,
     {},
     {},
     {},
@@ -24,7 +24,7 @@ inline constexpr BuildAdapter build_4_6_2_b9ff7e82{
     nullptr,0,
     {},
     nullptr,0,
-    {},
+    {{0xb86b70,222,"55a34a37cf005241a49ecd9a60c6872ff96e9a7c84bf126e56cf18388f91fac6"},{0xb9ac10,5454,"8bb874871994e5b0df16d7e32aaff23b7af1536f0317c46a7b641ecde2fe48e9"},91,10,250},
     {},
     {},
     {},

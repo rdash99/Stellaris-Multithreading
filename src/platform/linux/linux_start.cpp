@@ -4,6 +4,7 @@
 #include "define_tuning.hpp"
 #include "dll_files.hpp"
 #include "engine_task_threads.hpp"
+#include "render_cap.hpp"
 #include "feature_names.hpp"
 #include "platform/linux/host_image.hpp"
 #include <cstdio>
@@ -96,6 +97,9 @@ LinuxStartResult start_features(unsigned char* base, const BuildAdapter& build, 
     const bool defines = includes(requested, define_tuning);
     if (defines && !defines_match(base, build))
         return refuse(result, modified_code, "define_tuning: a define's registration or reader differs from the reviewed one");
+    const bool frames = includes(requested, render_cap);
+    if (frames && !render_cap_routines_match(base, build))
+        return refuse(result, modified_code, "render_cap: RenderFrame or the micro update differs from the reviewed one");
     if (MH_Initialize() != MH_OK) return refuse(result, hook_error, "the hook engine did not start");
     bool queued = true;
     if (defines) {
@@ -104,6 +108,13 @@ LinuxStartResult start_features(unsigned char* base, const BuildAdapter& build, 
                             reinterpret_cast<void**>(&original_int32_reader)) &&
                  queue_hook(base + build.define_readers.fixed64.rva, reinterpret_cast<void*>(&fixed64_reader_entry),
                             reinterpret_cast<void**>(&original_fixed64_reader));
+    }
+    if (frames && queued) {
+        configure_render_cap(build.render_cap);
+        queued = queue_hook(base + build.render_cap.render_frame.rva, reinterpret_cast<void*>(&render_frame_entry),
+                            reinterpret_cast<void**>(&original_render_frame)) &&
+                 queue_hook(base + build.render_cap.micro_update.rva, reinterpret_cast<void*>(&micro_update_entry),
+                            reinterpret_cast<void**>(&original_micro_update));
     }
     if (threads && queued) {
         configure_engine_task_threads(base, pool);

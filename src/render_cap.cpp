@@ -1,7 +1,11 @@
 #include "render_cap.hpp"
 #include "feature_activity.hpp"
 #include "build_guard.hpp"
+#if defined(_WIN32)
 #include <windows.h>
+#else
+#include <time.h>
+#endif
 #include <atomic>
 
 namespace smt {
@@ -9,13 +13,26 @@ RenderFrame original_render_frame = nullptr;
 MicroUpdate original_micro_update = nullptr;
 
 namespace {
+#if defined(_WIN32)
 std::uint64_t qpc() {
     LARGE_INTEGER now;
     QueryPerformanceCounter(&now);
     return static_cast<std::uint64_t>(now.QuadPart);
 }
+#else
+constexpr std::uint64_t nanoseconds_per_second = 1000000000;
+std::uint64_t monotonic_nanoseconds() {
+    timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    return static_cast<std::uint64_t>(now.tv_sec) * nanoseconds_per_second + static_cast<std::uint64_t>(now.tv_nsec);
+}
+#endif
 // Written by configure_render_cap before any hook is enabled; read-only afterwards.
+#if defined(_WIN32)
 RenderClock clock_now = &qpc;
+#else
+RenderClock clock_now = &monotonic_nanoseconds;
+#endif
 std::uint64_t frequency = 0;
 std::uint32_t max_fps = 0, running_window_ms = 0;
 // The engine calls both hooked functions from its main thread; atomics keep a stray caller harmless.
@@ -30,6 +47,7 @@ bool render_cap_routines_match(const unsigned char* base, const BuildAdapter& bu
 }
 
 void configure_render_cap(const RenderCapLayout& layout, RenderClock clock, std::uint64_t clock_frequency) noexcept {
+#if defined(_WIN32)
     clock_now = clock ? clock : &qpc;
     if (clock_frequency) {
         frequency = clock_frequency;
@@ -38,6 +56,10 @@ void configure_render_cap(const RenderCapLayout& layout, RenderClock clock, std:
         QueryPerformanceFrequency(&f);
         frequency = static_cast<std::uint64_t>(f.QuadPart);
     }
+#else
+    clock_now = clock ? clock : &monotonic_nanoseconds;
+    frequency = clock_frequency ? clock_frequency : nanoseconds_per_second;
+#endif
     max_fps = layout.max_fps;
     running_window_ms = layout.running_window_ms;
     last_tick = 0; last_frame = 0; drawn = 0; dropped = 0;

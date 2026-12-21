@@ -8,6 +8,14 @@ per-feature triage are in [research/Linux Port.md](../research/Linux%20Port.md) 
 Supported executable so far: Stellaris 4.6.2 (Corona Borealis, checksum 9281), Steam, native Linux, `stellaris`
 SHA-256 `b9ff7e82…688efb1`, build id `4_6_2_b9ff7e82`.
 
+## Features ported so far
+
+| Feature | Proven by | Linux test | Open before a stable set |
+|---|---|---|---|
+| `engine_task_threads` | `tools/engine_task_threads_elf.py` | the engine's own spawn and resize over a model pool | an in-game run |
+| `define_tuning` | `tools/define_tuning_elf.py` | the engine's own registration thunks, readers and converters | an in-game run |
+| `render_cap` | `tools/render_cap_elf.py` | the engine's own RenderFrame behind the detour | an in-game run, and a look at whether a dropped frame also skips the GL present (the swap is reached through virtual calls that static reading can't follow; if it isn't skipped, a dropped frame could show a stale image) |
+
 ## How it loads
 
 On Windows a `winmm.dll` proxy beside the game loads `stellaris_mt.dll`. On Linux there is one file,
@@ -40,7 +48,7 @@ The script builds `build/linux/libstellaris_mt.so` with the system `g++`, then b
 Copy `libstellaris_mt.so` into the game folder and set the game's Steam launch options to:
 
 ```
-LD_PRELOAD="$LD_PRELOAD:./libstellaris_mt.so" STELLARIS_MT_FEATURES=engine_task_threads %command%
+LD_PRELOAD="$LD_PRELOAD:./libstellaris_mt.so" STELLARIS_MT_FEATURES=engine_task_threads,define_tuning,render_cap %command%
 ```
 
 `STELLARIS_MT_FEATURES` names the features to start, separated by commas, and replaces the stable set. A feature the

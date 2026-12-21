@@ -26,6 +26,7 @@ feature_sources=(
   src/feature_activity.cpp
   src/engine_task_threads.cpp
   src/define_tuning.cpp
+  src/render_cap.cpp
 )
 
 mkdir -p "$out/obj"
@@ -67,6 +68,7 @@ echo "built $library (glibc $newest_needed at most, nothing exported)"
 declare -A test_arguments=(
   [start_image_test]="$game $build_id"
   [define_tuning_test]="$build_id $fixtures/define_tuning_linux.fixture"
+  [render_cap_test]="$build_id $fixtures/render_cap_linux.bin"
   [engine_task_threads_test]="$root/research/builds/$build_id/manifest.json $fixtures/engine_task_threads.bin"
 )
 

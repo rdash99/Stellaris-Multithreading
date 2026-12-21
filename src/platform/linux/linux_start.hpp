@@ -4,7 +4,7 @@
 #include <cstdint>
 
 namespace smt::platform {
-inline constexpr FeatureSet linux_ported_features{define_tuning, bit(Feature2::engine_task_threads)};
+inline constexpr FeatureSet linux_ported_features{define_tuning | render_cap, bit(Feature2::engine_task_threads)};
 
 enum class StartChoice { stable, named };
 
