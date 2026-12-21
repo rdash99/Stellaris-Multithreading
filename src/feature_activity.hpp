@@ -4,7 +4,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
+#if defined(_WIN32)
 #include <intrin.h>
+#endif
 
 // The per-feature activity summary: what each active feature did, so a run's stellaris_mt.log shows that the feature
 // worked and not only that its bit was set.
@@ -53,9 +55,17 @@ using ActivityReader = void (*)(std::uint64_t (&totals)[activity_slots]) noexcep
 // The shard of the calling thread: its id from the thread environment block (x64: gs:[0x48]), which Windows hands out
 // in steps of 4. Threads that land on one shard share it; an add that races another there may be lost, which the
 // summary accepts in exchange for an add without a locked instruction.
+#if defined(_WIN32)
 inline std::size_t activity_shard() noexcept {
     return (static_cast<std::size_t>(__readgsqword(0x48)) >> 2) & (activity_shards - 1);
 }
+#else
+inline std::size_t activity_shard() noexcept {
+    std::uintptr_t thread_pointer;
+    __asm__("mov %%fs:0, %0" : "=r"(thread_pointer));
+    return static_cast<std::size_t>(((thread_pointer >> 12) * 0x9e3779b97f4a7c15ull) >> 58) & (activity_shards - 1);
+}
+#endif
 
 class ActivityCounter;
 // Every counter registered so far, newest first. Constant-initialized, so a counter in any translation unit may

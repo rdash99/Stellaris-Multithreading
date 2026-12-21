@@ -1,0 +1,819 @@
+{
+ "schema": 1,
+ "build_id": "4_6_2_b9ff7e82",
+ "game_label": "Corona Borealis v4.6.2 (9281), native Linux",
+ "executable": {
+  "sha256": "b9ff7e827915ac048ed02a2837980c1b04df959a773563e71fbf9c564688efb1",
+  "file_size": 75410520,
+  "format": "elf",
+  "machine": "0x3e",
+  "image_size": 90238648,
+  "timestamp": 0,
+  "steam_depots": "BuildID 27144646: 281991 369177761158327641, 281994 664487642436642968"
+ },
+ "routines": {},
+ "features": {
+  "country_write_watch": {
+   "bit": 1,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "byte_compare": {
+   "bit": 1,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "string_equal": {
+   "bit": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "economic_batch": {
+   "bit": 4,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "task_context": {
+   "bit": 8,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "task_trace": {
+   "bit": 16,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "modifier_scratch": {
+   "bit": 32,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "resource_scale": {
+   "bit": 64,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "define_tuning": {
+   "bit": 32768,
+   "state": "standalone passed",
+   "note": "Linux 4.6.2, reviewed: tools/define_tuning_elf.py proves the three registration thunks (clang's SysV shape), their globals in .bss, their kinds and the two readers; vanilla values come from common/defines; tests/linux/define_tuning_test.cpp runs the engine's own thunks, readers and converters. Not yet run in the game."
+  },
+  "fleet_trace": {
+   "bit": 2048,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "weekly_ai": {
+   "bit": 65536,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "fleet_parallel_grain": {
+   "bit": 4096,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "combat_no_copy": {
+   "bit": 8192,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "render_cap": {
+   "bit": 16384,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "weekly_jobs": {
+   "bit": 131072,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "research_cadence": {
+   "bit": 256,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "combat_skip_empty": {
+   "bit": 262144,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "fleet_power_cache": {
+   "bit": 8388608,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "mega_afford_cache": {
+   "bit": 134217728,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "save_fast_writer": {
+   "bit": 524288,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "tick_batch": {
+   "bit": 268435456,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "fleet_upgrade_cache": {
+   "bit": 16777216,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "fleet_reinforce_throttle": {
+   "bit": 33554432,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "save_fast_format": {
+   "bit": 2097152,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "tooltip_cache": {
+   "bit": 67108864,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "modifier_cascade_gate": {
+   "bit": 4194304,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "cursor_path_cache": {
+   "bit": 1099511627776,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "mimalloc_heap": {
+   "bit": 281474976710656,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "colony_monthly_batch": {
+   "bit": 8589934592,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "ai_war_distance": {
+   "bit": 562949953421312,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "ai_survey_monthly": {
+   "bit": 1125899906842624,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "ship_exp_idle": {
+   "bit": 2199023255552,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "ai_ship_regen_weekly": {
+   "bit": 4398046511104,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "modifier_coalesce": {
+   "bit": 2251799813685248,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "flag_simd": {
+   "bit": 68719476736,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "ai_weight_cache": {
+   "bit": 274877906944,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "logistics_class_cache": {
+   "bit": 8796093022208,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "path_day_cache": {
+   "bit": 17592186044416,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "cursor_eta_throttle": {
+   "bit": 35184372088832,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "ai_unmet_monthly": {
+   "bit": 36028797018963968,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "rule_cache": {
+   "bit": 17179869184,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "ai_colony_ships": {
+   "bit": 4503599627370496,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "ai_construction_ships": {
+   "bit": 9007199254740992,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "ai_boss_threat_floor": {
+   "bit": 18014398509481984,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "ai_opportunist_wars": {
+   "bit": 1152921504606846976,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "ai_war_plan_check": {
+   "bit": 2305843009213693952,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "ai_build_plan_keep": {
+   "bit": 4611686018427387904,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "ai_build_plan_skip": {
+   "bit": 9223372036854775808,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "numeric_resource_amount": {
+   "bit": 4398046511104,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "pulse_spread": {
+   "bit": 8796093022208,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "ai_threat_day_cache": {
+   "bit": 17592186044416,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "galaxy_offscreen_skip": {
+   "bit": 2097152,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "scripted_trigger_cache": {
+   "bit": 35184372088832,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "ai_decisions_weekly": {
+   "bit": 562949953421312,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "path_keep_days": {
+   "bit": 4194304,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "save_split": {
+   "bit": 70368744177664,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "phase_clock": {
+   "bit": 281474976710656,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "route_line_throttle": {
+   "bit": 8388608,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "freed_block_guard": {
+   "bit": 33554432,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "spam_guard": {
+   "bit": 67108864,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "script_watch": {
+   "bit": 268435456,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "fleet_ceiling": {
+   "bit": 134217728,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "fleet_hibernate": {
+   "bit": 536870912,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "map_end_guard": {
+   "bit": 1073741824,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "isqrt_exact": {
+   "bit": 8589934592,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "asset_read_ahead": {
+   "bit": 17179869184,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "modifier_scan": {
+   "bit": 34359738368,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "resource_table_memo": {
+   "bit": 68719476736,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "war_front_cadence": {
+   "bit": 140737488355328,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "strike_craft_speed": {
+   "bit": 1125899906842624,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "planet_icon_resources": {
+   "bit": 2251799813685248,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "ship_step_skip": {
+   "bit": 4503599627370496,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "aura_apply_skip": {
+   "bit": 9007199254740992,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "engine_task_threads": {
+   "bit": 18014398509481984,
+   "word": 2,
+   "state": "standalone passed",
+   "note": "Linux 4.6.2, reviewed: tools/engine_task_threads_elf.py proves the spawn routine (with its inlined publish), the resize routine, the pool layout (identical to Windows) and the second, editor-only caller; tests/linux/engine_task_threads_test.cpp runs the engine's own spawn, make, construct and resize over a model pool. Not yet run in the game."
+  },
+  "strike_craft_skip": {
+   "bit": 36028797018963968,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "pass_grain": {
+   "bit": 72057594037927936,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "fleet_prefetch": {
+   "bit": 144115188075855872,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "component_weights": {
+   "bit": 288230376151711744,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "tech_scan": {
+   "bit": 576460752303423488,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "hangar_refill": {
+   "bit": 1152921504606846976,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "offload_lean": {
+   "bit": 2305843009213693952,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "strike_angle_wrap": {
+   "bit": 9223372036854775808,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "micro_prefetch": {
+   "bit": 4611686018427387904,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "fixed_sine": {
+   "bit": 128,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "combat_map_lean": {
+   "bit": 1099511627776,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "daily_ship_prefetch": {
+   "bit": 2199023255552,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "mega_scores": {
+   "bit": 512,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  },
+  "strike_craft_prefetch": {
+   "bit": 274877906944,
+   "word": 2,
+   "state": "disabled",
+   "note": "Linux 4.6.2: not ported yet."
+  }
+ },
+ "engine_task_threads": {
+  "note": "Feature engine_task_threads, native Linux. Discovered by tools/engine_task_threads_elf.py. The publish routine is inlined into spawn: publish is that span of spawn and publish_site its first instruction. make and construct are the routines spawn reaches to build the pool; the editor start calls spawn through editor_wrapper, on a path exclusive with the game start. readers counts the routines that take the normal count or a normal scheduler from the pool accessors; template_readers the routines that size their tasks as that count plus one, at most their limit.",
+  "spawn": {
+   "rva": "0x34fec50",
+   "size": 234,
+   "sha256": "b6cd58876745009739d3ff9bb0b9e2483f74b84db4a9639cc7abd92867123022",
+   "externals": [
+    {
+     "kind": "call",
+     "offset": "0xd",
+     "target": "0x3505c00"
+    },
+    {
+     "kind": "rip",
+     "offset": "0x38",
+     "target": "0x3afd10c"
+    },
+    {
+     "kind": "call",
+     "offset": "0x51",
+     "target": "0x3494a70"
+    },
+    {
+     "kind": "rip",
+     "offset": "0x56",
+     "target": "0x3afd151"
+    },
+    {
+     "kind": "call",
+     "offset": "0x64",
+     "target": "0x3494ac0"
+    },
+    {
+     "kind": "rip",
+     "offset": "0x69",
+     "target": "0x3afd16c"
+    },
+    {
+     "kind": "call",
+     "offset": "0x7d",
+     "target": "0x34fedb0"
+    },
+    {
+     "kind": "rip",
+     "offset": "0x90",
+     "target": "0x551d888"
+    },
+    {
+     "kind": "call",
+     "offset": "0x9f",
+     "target": "0x3501590"
+    },
+    {
+     "kind": "call",
+     "offset": "0xac",
+     "target": "0x8000f0"
+    },
+    {
+     "kind": "rip",
+     "offset": "0xb6",
+     "target": "0x551d888"
+    },
+    {
+     "kind": "call",
+     "offset": "0xc5",
+     "target": "0x3501590"
+    },
+    {
+     "kind": "call",
+     "offset": "0xd2",
+     "target": "0x8000f0"
+    },
+    {
+     "kind": "rip",
+     "offset": "0xd9",
+     "target": "0x551d888"
+    }
+   ]
+  },
+  "publish": {
+   "rva": "0x34fecd2",
+   "size": 94,
+   "sha256": "21896ec2e938a37fe35aa655a7fc28310f2e2d32cf6b38da5c69273ed2cee251",
+   "externals": [
+    {
+     "kind": "rip",
+     "offset": "0xe",
+     "target": "0x551d888"
+    },
+    {
+     "kind": "call",
+     "offset": "0x1d",
+     "target": "0x3501590"
+    },
+    {
+     "kind": "call",
+     "offset": "0x2a",
+     "target": "0x8000f0"
+    },
+    {
+     "kind": "rip",
+     "offset": "0x34",
+     "target": "0x551d888"
+    },
+    {
+     "kind": "jump",
+     "offset": "0x3e",
+     "target": "0x34fed30"
+    },
+    {
+     "kind": "call",
+     "offset": "0x43",
+     "target": "0x3501590"
+    },
+    {
+     "kind": "call",
+     "offset": "0x50",
+     "target": "0x8000f0"
+    },
+    {
+     "kind": "jump",
+     "offset": "0x55",
+     "target": "0x34fed30"
+    },
+    {
+     "kind": "rip",
+     "offset": "0x57",
+     "target": "0x551d888"
+    }
+   ]
+  },
+  "resize": {
+   "rva": "0x3502870",
+   "size": 169,
+   "sha256": "793765c47615b5daa19d57474f6c6f94812cdbd5f5649edcb13a908894ef4be9",
+   "externals": [
+    {
+     "kind": "jump",
+     "offset": "0x2f",
+     "target": "0x3501f20"
+    },
+    {
+     "kind": "call",
+     "offset": "0xa2",
+     "target": "0x3501650"
+    }
+   ]
+  },
+  "add": "0x3501f20",
+  "shrink": "0x3501650",
+  "create": "0x3501880",
+  "console": "0x1d85ff0",
+  "startup_site": "0x970226",
+  "publish_site": "0x34fecd2",
+  "pool_global": "0x551d888",
+  "normal_group": 1,
+  "count_offset": "0x6c8",
+  "above_count_offset": "0x3c8",
+  "below_count_offset": "0x9c8",
+  "slots_offset": "0x4c8",
+  "capacity": 64,
+  "readers": 140,
+  "template_readers": 7,
+  "publish_inlined": "spawn",
+  "make": {
+   "rva": "0x34fedb0",
+   "size": 186,
+   "sha256": "6921d17e92c3d2d3d2f23738a268373e8f670afc1891afe14dc9c46b752c45e8",
+   "externals": [
+    {
+     "kind": "call",
+     "offset": "0x23",
+     "target": "0x800910"
+    },
+    {
+     "kind": "call",
+     "offset": "0x31",
+     "target": "0x34b0220"
+    },
+    {
+     "kind": "call",
+     "offset": "0x44",
+     "target": "0x3501490"
+    },
+    {
+     "kind": "call",
+     "offset": "0x67",
+     "target": "0x34a1470"
+    },
+    {
+     "kind": "call",
+     "offset": "0x9b",
+     "target": "0x34a1470"
+    },
+    {
+     "kind": "call",
+     "offset": "0xad",
+     "target": "0x8000f0"
+    },
+    {
+     "kind": "call",
+     "offset": "0xb5",
+     "target": "0x801890"
+    }
+   ]
+  },
+  "construct": {
+   "rva": "0x3501490",
+   "size": 242,
+   "sha256": "3cea26dc77916f9a791c25e6e7400dd83c02b11820528927240f2a73a88a2ef7",
+   "externals": [
+    {
+     "kind": "call",
+     "offset": "0x65",
+     "target": "0x3500ba0"
+    },
+    {
+     "kind": "call",
+     "offset": "0x80",
+     "target": "0x34a1470"
+    },
+    {
+     "kind": "call",
+     "offset": "0x96",
+     "target": "0x3501f20"
+    },
+    {
+     "kind": "call",
+     "offset": "0xa9",
+     "target": "0x3501f20"
+    },
+    {
+     "kind": "call",
+     "offset": "0xd2",
+     "target": "0x34a1470"
+    },
+    {
+     "kind": "call",
+     "offset": "0xda",
+     "target": "0x801890"
+    },
+    {
+     "kind": "call",
+     "offset": "0xe5",
+     "target": "0x3501590"
+    },
+    {
+     "kind": "call",
+     "offset": "0xed",
+     "target": "0x801890"
+    }
+   ]
+  },
+  "pool_size": "0xa00",
+  "core_count": "0x3505c00",
+  "console_setter": "0x34febc0",
+  "count_getter": "0x3501850",
+  "normal_count_reader": "0x34fec00",
+  "normal_scheduler": "0x34feba0",
+  "threads_option": "0x47c7580",
+  "editor_wrapper": "0x34fed40",
+  "editor_site": "0x34fed46"
+ },
+ "defines": {
+  "readers": {
+   "int32": {
+    "rva": "0x15b04e0",
+    "size": 195,
+    "sha256": "f6aee32e18e7dbe94915ec69ba478d31788af6132e57fb096134d98fff35a273"
+   },
+   "fixed64": {
+    "rva": "0x15b0630",
+    "size": 195,
+    "sha256": "d380f5c874aba10d1d29199848a46570007184a2331799ae367232077b01e00b"
+   }
+  },
+  "values": [
+   {
+    "name": "TRIGGERED_MODIFIER_UPDATE_DELAY",
+    "section": "NGameplay",
+    "thunk": {
+     "rva": "0x15b9370",
+     "size": 29,
+     "sha256": "26adf6b0c8e14ec0b27c016b91e92a6bf3b7ef4f8fe3b3f58080f645b26766a7"
+    },
+    "global_rva": "0x4b0fae0",
+    "kind": "int32",
+    "vanilla": 5,
+    "tuned": 10
+   },
+   {
+    "name": "AUTOMATE_FLEET_SEARCH_COOLDOWN_DAYS",
+    "section": "NGameplay",
+    "thunk": {
+     "rva": "0x15c08e0",
+     "size": 29,
+     "sha256": "30d6efb30b680f5dcb180c2244ec5920c638863cc6fe8b3d57675c8c1684cdb9"
+    },
+    "global_rva": "0x4b14258",
+    "kind": "int32",
+    "vanilla": 30,
+    "tuned": 60
+   },
+   {
+    "name": "DEFAULT_CHANGE_JOB_THRESHOLD",
+    "section": "NPop",
+    "thunk": {
+     "rva": "0x15c7e20",
+     "size": 29,
+     "sha256": "b02510901b6a8a0815de0f70edfd52292fd25609a5dc9ab8b80ae4553c0543f9"
+    },
+    "global_rva": "0x4b18470",
+    "kind": "fixed64",
+    "vanilla": 105000,
+    "tuned": 110000
+   }
+  ]
+ },
+ "stable": {
+  "features": []
+ }
+}

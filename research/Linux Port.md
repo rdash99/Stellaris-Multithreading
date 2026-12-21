@@ -230,7 +230,7 @@ Downloaded and hashed so far (kept in `research/private/linux_depots/`, never co
 | 4.6.2 | 664487642436642968 (public) | `b9ff7e827915ac048ed02a2837980c1b04df959a773563e71fbf9c564688efb1` | Corona Borealis v4.6.2 (9281) |
 | 4.6.1 | 4738634513864673866 | `19b0864e458b725b7fda8e65acbae07a906e1e9784cc09f6ba28fefe07725159` | Corona Borealis v4.6.1 (25d2) |
 | 4.5.4 | 3771694486279811948 (branch `4.5.4`) | `a34b6c817c70214462180498aef9be0276740b8600c8114229db6e52368e1068` | Cygnus v4.5.4 (1b4f) |
-| 4.4.6 | 290069498413929006 (branch `4.4.6`) | `f5d5a329515ca615b62de80ba35b19b4036ebfa4866a54a11e543a1e15a110d7` | branch `4.4.6` (no `launcher-settings.json` in this depot) |
+| 4.4.6 | 290069498413929006 (branch `4.4.6`) | none: the download was broken (96 MiB, mostly zeros, no ELF header); to be fetched again | branch `4.4.6` (no `launcher-settings.json` in this depot) |
 
 The Windows 4.6.2 executable (depot 281992 manifest 4802867264419367976) was downloaded the same way and hashes to
 `acacab22…710f38`, the reviewed build, so the two compiles of one patch can be read side by side.

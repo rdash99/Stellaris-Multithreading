@@ -1,5 +1,9 @@
 #include "build_adapter.hpp"
+#if defined(_WIN32)
 #include "adapters/build_adapters.generated.hpp"
+#else
+#include "adapters/build_adapters_linux.generated.hpp"
+#endif
 #include "build_guard.hpp"
 #include <cstring>
 

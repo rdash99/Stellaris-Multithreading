@@ -33,14 +33,22 @@ void tune_destination(DefineKind kind, void* destination) noexcept {
 
 bool thunk_names_define(const unsigned char* code, std::uintptr_t thunk_rva, const DefineTuning& define,
                         const DefineReaders& readers) noexcept {
+#if defined(_WIN32)
     // mov rcx,rdx / lea r9,[rip+global] / lea rdx,[rip+section] / lea r8,[rip+key] / jmp reader
     static constexpr unsigned char shape[][4] = {{0x48, 0x8b, 0xca, 0}, {0x4c, 0x8d, 0x0d, 0}, {0x48, 0x8d, 0x15, 0},
                                                  {0x4c, 0x8d, 0x05, 0}};
+    constexpr std::size_t global_displacement_at = 6;
+#else
+    static constexpr unsigned char shape[][4] = {{0x48, 0x89, 0xf7, 0}, {0x48, 0x8d, 0x35, 0}, {0x48, 0x8d, 0x15, 0},
+                                                 {0x48, 0x8d, 0x0d, 0}};
+    constexpr std::size_t global_displacement_at = 20;
+#endif
     static constexpr std::size_t at[] = {0, 3, 10, 17};
     for (std::size_t i = 0; i < 4; ++i)
         if (std::memcmp(code + at[i], shape[i], 3) != 0) return false;
     if (code[24] != 0xe9) return false;
-    const auto global = thunk_rva + 10 + static_cast<std::intptr_t>(displacement(code, 6));
+    const auto global = thunk_rva + global_displacement_at + 4 +
+                        static_cast<std::intptr_t>(displacement(code, global_displacement_at));
     const auto reader = thunk_rva + 29 + static_cast<std::intptr_t>(displacement(code, 25));
     const auto& expected = define.kind == DefineKind::int32 ? readers.int32 : readers.fixed64;
     return expected.size && global == define.global_rva && reader == expected.rva;
